@@ -1,0 +1,32 @@
+name: test
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  boundary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check-core-boundary.py
+  proto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: cargo test (cross/proto)
+        working-directory: cross/proto
+        run: cargo test --release
+  cue-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path cross/cue-core/Cargo.toml
+  proto-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add wasm32-unknown-unknown
+      - name: cargo build for WebAssembly (cross/proto)
+        working-directory: cross/proto
+        run: cargo build --release --lib --target wasm32-unknown-unknown --features getrandom/js
